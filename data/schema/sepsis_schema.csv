@@ -1,0 +1,28 @@
+variable,type,source,aggregation,units,missing_pct,description
+stay_id,Integer,icustays,Identifier,,0.00,Unique ICU stay identifier (primary key)
+subject_id,Integer,patients,Identifier,,0.00,Unique patient identifier in MIMIC-IV
+age,Integer,patients.anchor_age,Direct,years,0.00,Patient age at hospital admission
+gender,Categorical,patients,Direct,,0.00,Patient sex: M (male) or F (female)
+admission_type,Categorical,admissions,Direct,,0.00,Admission urgency category
+admission_location,Categorical,admissions,Direct,,0.00,Source of hospital admission
+icu_type,Categorical,icustays.first_careunit,Direct,,0.00,First ICU care unit type
+hr_mean,Float,chartevents (itemid 220045),AVG over stay,beats/min,0.03,Mean heart rate over ICU stay
+hr_max,Float,chartevents (itemid 220045),MAX over stay,beats/min,0.03,Maximum heart rate recorded
+hr_min,Float,chartevents (itemid 220045),MIN over stay,beats/min,0.03,Minimum heart rate recorded
+map_mean,Float,chartevents (itemid 220181),AVG over stay,mmHg,1.41,Mean arterial pressure (mean over stay)
+map_max,Float,chartevents (itemid 220181),MAX over stay,mmHg,1.41,Maximum MAP recorded
+map_min,Float,chartevents (itemid 220181),MIN over stay,mmHg,1.41,Minimum MAP recorded
+rr_mean,Float,chartevents (itemid 220210),AVG over stay,breaths/min,0.16,Mean respiratory rate over ICU stay
+rr_max,Float,chartevents (itemid 220210),MAX over stay,breaths/min,0.16,Maximum respiratory rate recorded
+rr_min,Float,chartevents (itemid 220210),MIN over stay,breaths/min,0.16,Minimum respiratory rate recorded
+spo2_mean,Float,chartevents (itemid 220277),AVG over stay,%,0.00,Mean peripheral oxygen saturation
+spo2_min,Float,chartevents (itemid 220277),MIN over stay,%,0.00,Minimum SpO2 recorded
+lactate_mean,Float,labevents (itemid 50813),AVG over stay,mmol/L,42.38,Mean blood lactate concentration
+lactate_max,Float,labevents (itemid 50813),MAX over stay,mmol/L,42.38,Maximum lactate (peak hypoperfusion)
+creatinine_mean,Float,labevents (itemid 50912),AVG over stay,mg/dL,3.77,Mean serum creatinine (renal function)
+creatinine_max,Float,labevents (itemid 50912),MAX over stay,mg/dL,3.77,Maximum creatinine (peak renal impairment)
+wbc_mean,Float,labevents (itemid 51301),AVG over stay,10^3/uL,4.11,Mean white blood cell count
+wbc_max,Float,labevents (itemid 51301),MAX over stay,10^3/uL,4.11,Maximum WBC (peak immune activation)
+platelets_min,Float,labevents (itemid 51265),MIN over stay,10^3/uL,4.11,Minimum platelet count (coagulopathy marker)
+bilirubin_max,Float,labevents (itemid 50885),MAX over stay,mg/dL,49.75,Maximum total bilirubin (liver dysfunction)
+sepsis_label,Integer,mimiciv_derived.sepsis3,Derived binary,,0.00,"Outcome: 1 = sepsis during ICU stay, 0 = no sepsis (Sepsis-3 criteria)"

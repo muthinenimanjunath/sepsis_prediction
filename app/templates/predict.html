@@ -1,0 +1,466 @@
+{% extends "base.html" %}
+{% block title %}Predict — SepsiSense{% endblock %}
+
+{% block extra_css %}
+.predict-layout {
+  display:grid; grid-template-columns:1fr 360px; gap:2rem;
+  align-items:start; padding-bottom:4rem;
+}
+.form-section { margin-bottom:2rem; }
+.section-label {
+  font-family:var(--font-mono);
+  font-size:.65rem; letter-spacing:3px; text-transform:uppercase;
+  color:var(--accent); margin-bottom:1rem;
+  display:flex; align-items:center; gap:.75rem;
+}
+.section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.fields-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.field { display:flex; flex-direction:column; gap:.4rem; }
+.field.full { grid-column:1/-1; }
+.field label {
+  font-size:.78rem; font-weight:700; letter-spacing:.5px;
+  color:var(--muted); text-transform:uppercase;
+}
+.field input, .field select {
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--text);
+  font-family:var(--font-mono);
+  font-size:.9rem;
+  padding:.7rem 1rem;
+  transition:border-color .2s, box-shadow .2s;
+  width:100%;
+  appearance:none;
+}
+.field input:focus, .field select:focus {
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(0,212,255,.1);
+}
+.field input::placeholder { color:var(--border); }
+.field select {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' viewBox='0 0 24 24' stroke='%237a9bbf' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 1rem center;
+  padding-right:2.5rem;
+}
+.checkbox-field {
+  display:flex; align-items:center; gap:.6rem;
+  font-size:.82rem; color:var(--muted); cursor:pointer;
+  margin-bottom:.5rem;
+}
+.checkbox-field input[type=checkbox] {
+  width:16px; height:16px; border-radius:4px;
+  accent-color:var(--accent); cursor:pointer;
+}
+
+/* Threshold slider */
+.slider-wrap { margin-bottom:1.5rem; }
+.slider-label {
+  display:flex; justify-content:space-between;
+  font-size:.78rem; color:var(--muted); margin-bottom:.6rem;
+  text-transform:uppercase; letter-spacing:.5px; font-weight:700;
+}
+.slider-val { color:var(--accent); font-family:var(--font-mono); }
+input[type=range] {
+  width:100%; height:4px;
+  background: linear-gradient(90deg, var(--accent) var(--pct,50%), var(--border) var(--pct,50%));
+  border-radius:2px; outline:none; appearance:none; cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  appearance:none; width:18px; height:18px;
+  background:var(--accent); border-radius:50%;
+  box-shadow:0 0 12px rgba(0,212,255,.5);
+}
+
+/* Result panel */
+.result-panel {
+  position:sticky; top:84px;
+}
+.result-box {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:2rem;
+  text-align:center;
+  margin-bottom:1.25rem;
+  transition: border-color .4s;
+}
+.result-box.risk-high   { border-color:var(--danger);  background:rgba(255,71,87,.06); }
+.result-box.risk-moderate { border-color:var(--warn);   background:rgba(255,165,2,.06); }
+.result-box.risk-low    { border-color:var(--success); background:rgba(46,213,115,.06); }
+
+.result-prob {
+  font-family:var(--font-head);
+  font-size:4rem; font-weight:800; line-height:1;
+  margin:1rem 0 .5rem;
+  transition:color .4s;
+}
+.result-verdict {
+  font-family:var(--font-mono);
+  font-size:.8rem; letter-spacing:2px; text-transform:uppercase;
+  transition:color .4s;
+}
+.result-idle { color:var(--muted); }
+.result-high { color:var(--danger); }
+.result-moderate { color:var(--warn); }
+.result-low  { color:var(--success); }
+
+.indicator-grid { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:1rem; }
+.indicator {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:8px; padding:.6rem .75rem;
+  font-size:.75rem;
+}
+.indicator .ind-label { color:var(--muted); font-size:.65rem; text-transform:uppercase; letter-spacing:.5px; }
+.indicator .ind-val { font-family:var(--font-mono); font-weight:500; }
+.indicator.abnormal { border-color:rgba(255,71,87,.4); background:rgba(255,71,87,.05); }
+.indicator.abnormal .ind-val { color:var(--danger); }
+
+.disclaimer {
+  background:rgba(255,165,2,.07);
+  border:1px solid rgba(255,165,2,.25);
+  border-radius:10px;
+  padding:1rem 1.25rem;
+  font-size:.8rem;
+  color:rgba(255,165,2,.9);
+  line-height:1.6;
+  margin-top:1rem;
+}
+
+#submit-btn {
+  width:100%;
+  justify-content:center;
+  font-size:.9rem;
+  padding:1rem;
+  border-radius:10px;
+  margin-top:1.5rem;
+}
+.spinner {
+  width:16px; height:16px;
+  border:2px solid rgba(6,13,26,.5);
+  border-top-color:var(--bg);
+  border-radius:50%;
+  animation:spin .6s linear infinite;
+  display:none;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header fade-in">
+    <div class="page-label">CatBoost · ROC-AUC 0.792</div>
+    <h1 class="page-title">Sepsis Risk Predictor</h1>
+    <p class="page-sub">Enter ICU patient data to generate a real-time sepsis probability score.</p>
+    {% if not model_ready %}
+    <div style="margin-top:1rem;padding:1rem 1.25rem;background:rgba(255,71,87,.08);border:1px solid rgba(255,71,87,.3);border-radius:10px;font-size:.88rem;color:var(--danger);">
+      ⚠️ Model not loaded. Run <code style="font-family:var(--font-mono);background:rgba(255,255,255,.08);padding:.1rem .4rem;border-radius:4px;">python model_training.py</code> first.
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="predict-layout">
+    <!-- ── Form ── -->
+    <form id="predict-form">
+      <!-- Demographics -->
+      <div class="form-section fade-in delay-1">
+        <div class="section-label">Demographics</div>
+        <div class="fields-grid">
+          <div class="field">
+            <label>Age (years)</label>
+            <input type="number" name="age" value="65" min="18" max="91" required/>
+          </div>
+          <div class="field">
+            <label>Gender</label>
+            <select name="gender">
+              <option value="M">Male</option>
+              <option value="F">Female</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Admission Type</label>
+            <select name="admission_type">
+              <option>EW EMER.</option><option>URGENT</option><option>ELECTIVE</option>
+              <option>OBSERVATION ADMIT</option><option>SURGICAL SAME DAY ADMISSION</option>
+              <option>DIRECT EMER.</option><option>DIRECT OBSERVATION</option>
+              <option>EU OBSERVATION</option><option>AMBULATORY OBSERVATION</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Admission Location</label>
+            <select name="admission_location">
+              <option>EMERGENCY ROOM</option>
+              <option>TRANSFER FROM HOSPITAL</option>
+              <option>PHYSICIAN REFERRAL</option>
+              <option>TRANSFER FROM SKILLED NURSING FACILITY</option>
+              <option>WALK-IN/SELF REFERRAL</option>
+              <option>AMBULATORY SURGERY TRANSFER</option>
+              <option>PROCEDURE SITE</option>
+              <option>PACU</option>
+              <option>INTERNAL TRANSFER TO OR FROM PSYCH</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>ICU Type</label>
+            <select name="icu_type">
+              <option>Medical Intensive Care Unit (MICU)</option>
+              <option>Cardiac Vascular Intensive Care Unit (CVICU)</option>
+              <option>Medical/Surgical Intensive Care Unit (MICU/SICU)</option>
+              <option>Coronary Care Unit (CCU)</option>
+              <option>Neuro Surgical Intensive Care Unit (Neuro SICU)</option>
+              <option>Neuro Intermediate</option>
+              <option>Neuro Stepdown</option>
+              <option>Intensive Care Unit (ICU)</option>
+              <option>Med/Surg</option>
+              <option>Medicine</option>
+              <option>Medicine/Cardiology Intermediate</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vital Signs -->
+      <div class="form-section fade-in delay-2">
+        <div class="section-label">Vital Signs — Mean ICU Values</div>
+        <div class="fields-grid">
+          <div class="field">
+            <label>Heart Rate (bpm)</label>
+            <input type="number" name="hr_mean" value="84" step="0.5" min="20" max="200"/>
+          </div>
+          <div class="field">
+            <label>Mean Arterial Pressure (mmHg)</label>
+            <input type="number" name="map_mean" value="79" step="0.5" min="20" max="200"/>
+          </div>
+          <div class="field">
+            <label>Respiratory Rate (br/min)</label>
+            <input type="number" name="rr_mean" value="19" step="0.5" min="5" max="60"/>
+          </div>
+          <div class="field">
+            <label>SpO₂ (%)</label>
+            <input type="number" name="spo2_mean" value="97" step="0.5" min="50" max="100"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab Values -->
+      <div class="form-section fade-in delay-3">
+        <div class="section-label">Laboratory Values</div>
+        <div class="fields-grid">
+          <div class="field">
+            <label class="checkbox-field" style="margin-bottom:.4rem">
+              <input type="checkbox" id="lactate_missing" name="lactate_missing"/>
+              Lactate not measured
+            </label>
+            <input type="number" name="lactate_mean" id="lactate_input" value="1.95" step="0.1" min="0" max="30" placeholder="mmol/L"/>
+          </div>
+          <div class="field">
+            <label class="checkbox-field" style="margin-bottom:.4rem">
+              <input type="checkbox" id="bilirubin_missing" name="bilirubin_missing"/>
+              Bilirubin not measured
+            </label>
+            <input type="number" name="bilirubin_max" id="bilirubin_input" value="1.0" step="0.1" min="0" max="30" placeholder="mg/dL"/>
+          </div>
+          <div class="field">
+            <label>Creatinine Mean (mg/dL)</label>
+            <input type="number" name="creatinine_mean" value="1.39" step="0.1" min="0" max="25"/>
+          </div>
+          <div class="field">
+            <label>WBC Mean (×10³/µL)</label>
+            <input type="number" name="wbc_mean" value="11.0" step="0.5" min="0" max="100"/>
+          </div>
+          <div class="field full">
+            <label>Platelets Min (×10³/µL)</label>
+            <input type="number" name="platelets_min" value="180" step="5" min="0" max="800"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Threshold -->
+      <div class="form-section fade-in delay-4">
+        <div class="section-label">Decision Threshold</div>
+        <div class="slider-wrap">
+          <div class="slider-label">
+            <span>Sensitivity ←→ Specificity</span>
+            <span class="slider-val" id="thresh-display">0.50</span>
+          </div>
+          <input type="range" name="threshold" id="threshold" min="0.1" max="0.9" step="0.05" value="0.5"/>
+        </div>
+        <p style="font-size:.8rem;color:var(--muted);">Lower threshold catches more sepsis (higher recall). Higher threshold reduces false alarms.</p>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="submit-btn">
+        <div class="spinner" id="spinner"></div>
+        <span id="btn-text">Calculate Sepsis Risk</span>
+      </button>
+    </form>
+
+    <!-- ── Result Panel ── -->
+    <div class="result-panel fade-in delay-2">
+      <div class="result-box" id="result-box">
+        <div class="result-verdict result-idle" id="result-verdict">Awaiting input</div>
+        <div class="result-prob result-idle" id="result-prob">— %</div>
+        <div style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem" id="result-sub">Enter patient data and click predict</div>
+        <div id="result-badge"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:1rem;" id="metrics-card">
+        <div style="font-family:var(--font-mono);font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;">Key Indicators</div>
+        <div class="indicator-grid" id="indicators">
+          {% set fields = [('age','Age','—'),('hr_mean','Heart Rate','—'),('map_mean','MAP','—'),('rr_mean','Resp. Rate','—'),('spo2_mean','SpO₂','—'),('lactate_mean','Lactate','—'),('creatinine_mean','Creatinine','—'),('wbc_mean','WBC','—')] %}
+          {% for key, label, val in fields %}
+          <div class="indicator" id="ind-{{ key }}">
+            <div class="ind-label">{{ label }}</div>
+            <div class="ind-val">{{ val }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card" id="conf-card">
+        <div style="font-family:var(--font-mono);font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;">Confidence</div>
+        <div style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--text)" id="conf-val">—</div>
+        <div style="font-size:.8rem;color:var(--muted);">Model confidence in prediction</div>
+      </div>
+
+      <div class="disclaimer">
+        ⚠️ For educational purposes only. Not for clinical use. All results must be reviewed by a qualified clinician.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+// Threshold slider
+const slider = document.getElementById('threshold');
+const display = document.getElementById('thresh-display');
+function updateSlider() {
+  const pct = ((slider.value - slider.min) / (slider.max - slider.min)) * 100;
+  slider.style.setProperty('--pct', pct + '%');
+  display.textContent = parseFloat(slider.value).toFixed(2);
+}
+slider.addEventListener('input', updateSlider);
+updateSlider();
+
+// Missing checkboxes
+document.getElementById('lactate_missing').addEventListener('change', function() {
+  document.getElementById('lactate_input').disabled = this.checked;
+  document.getElementById('lactate_input').style.opacity = this.checked ? '.35' : '1';
+});
+document.getElementById('bilirubin_missing').addEventListener('change', function() {
+  document.getElementById('bilirubin_input').disabled = this.checked;
+  document.getElementById('bilirubin_input').style.opacity = this.checked ? '.35' : '1';
+});
+
+// Normal ranges for indicator highlighting
+const normalRanges = {
+  age: { label:'Age', unit:'yrs', lo:0, hi:70 },
+  hr_mean: { label:'Heart Rate', unit:'bpm', lo:50, hi:100 },
+  map_mean: { label:'MAP', unit:'mmHg', lo:65, hi:120 },
+  rr_mean: { label:'Resp. Rate', unit:'br/min', lo:12, hi:22 },
+  spo2_mean: { label:'SpO₂', unit:'%', lo:95, hi:100 },
+  lactate_mean: { label:'Lactate', unit:'mmol/L', lo:0, hi:2.0 },
+  creatinine_mean: { label:'Creatinine', unit:'mg/dL', lo:0, hi:1.2 },
+  wbc_mean: { label:'WBC', unit:'×10³/µL', lo:4, hi:12 },
+};
+
+function updateIndicators(formData) {
+  Object.entries(normalRanges).forEach(([key, cfg]) => {
+    const el = document.getElementById('ind-' + key);
+    if (!el) return;
+    const raw = formData.get(key);
+    const val = parseFloat(raw);
+    const missing = (key === 'lactate_mean' && formData.get('lactate_missing')) ||
+                    (key === 'bilirubin_max' && formData.get('bilirubin_missing'));
+    el.querySelector('.ind-label').textContent = cfg.label;
+    if (missing || isNaN(val)) {
+      el.querySelector('.ind-val').textContent = 'N/A';
+      el.classList.remove('abnormal');
+    } else {
+      el.querySelector('.ind-val').textContent = val.toFixed(1) + ' ' + cfg.unit;
+      const abnormal = val < cfg.lo || val > cfg.hi;
+      el.classList.toggle('abnormal', abnormal);
+    }
+  });
+}
+
+// Form submit
+document.getElementById('predict-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  const spinner = document.getElementById('spinner');
+  const btnText = document.getElementById('btn-text');
+  spinner.style.display = 'block';
+  btnText.textContent = 'Calculating…';
+
+  updateIndicators(fd);
+
+  const payload = {
+    age: fd.get('age'), gender: fd.get('gender'),
+    admission_type: fd.get('admission_type'),
+    admission_location: fd.get('admission_location'),
+    icu_type: fd.get('icu_type'),
+    hr_mean: fd.get('hr_mean'), map_mean: fd.get('map_mean'),
+    rr_mean: fd.get('rr_mean'), spo2_mean: fd.get('spo2_mean'),
+    lactate_mean: fd.get('lactate_mean'), lactate_missing: fd.get('lactate_missing') === 'on',
+    bilirubin_max: fd.get('bilirubin_max'), bilirubin_missing: fd.get('bilirubin_missing') === 'on',
+    creatinine_mean: fd.get('creatinine_mean'),
+    wbc_mean: fd.get('wbc_mean'), platelets_min: fd.get('platelets_min'),
+    threshold: fd.get('threshold'),
+  };
+
+  try {
+    const res = await fetch('/api/predict', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+
+    if (data.error) {
+      document.getElementById('result-verdict').textContent = 'Error';
+      document.getElementById('result-prob').textContent = '!';
+      document.getElementById('result-sub').textContent = data.error;
+      return;
+    }
+
+    const box = document.getElementById('result-box');
+    const verdict = document.getElementById('result-verdict');
+    const prob = document.getElementById('result-prob');
+    const sub = document.getElementById('result-sub');
+    const badge = document.getElementById('result-badge');
+    const conf = document.getElementById('conf-val');
+
+    box.className = 'result-box risk-' + data.risk_level;
+    verdict.className = 'result-verdict result-' + data.risk_level;
+    prob.className = 'result-prob result-' + data.risk_level;
+
+    verdict.textContent = data.risk_level === 'high' ? 'HIGH RISK' :
+                          data.risk_level === 'moderate' ? 'MODERATE RISK' : 'LOW RISK';
+    prob.textContent = data.probability_pct;
+    sub.textContent = data.prediction === 1 ? 'Sepsis predicted at this threshold' : 'No sepsis predicted at this threshold';
+
+    const badgeClass = data.risk_level === 'high' ? 'badge-danger' :
+                       data.risk_level === 'moderate' ? 'badge-warn' : 'badge-success';
+    badge.innerHTML = `<span class="badge ${badgeClass}">${data.prediction === 1 ? 'SEPSIS' : 'NO SEPSIS'}</span>`;
+
+    conf.textContent = (data.confidence * 100).toFixed(1) + '%';
+
+    // Animate prob counter
+    let start = 0;
+    const target = data.probability * 100;
+    const step = () => {
+      start = Math.min(start + 2, target);
+      prob.textContent = start.toFixed(1) + '%';
+      if (start < target) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+
+  } finally {
+    spinner.style.display = 'none';
+    btnText.textContent = 'Calculate Sepsis Risk';
+  }
+});
+{% endblock %}

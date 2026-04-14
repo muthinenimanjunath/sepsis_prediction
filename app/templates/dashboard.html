@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SepsiSense{% endblock %}
+
+{% block extra_css %}
+.metrics-grid {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1rem;
+  margin-bottom:2.5rem;
+}
+.metric-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; padding:1.5rem;
+  position:relative; overflow:hidden;
+  transition:border-color .25s, transform .25s;
+}
+.metric-card:hover { border-color:rgba(0,212,255,.3); transform:translateY(-2px); }
+.metric-card::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg, var(--accent), var(--accent2));
+  transform:scaleX(0); transform-origin:left;
+  transition:transform .4s ease;
+}
+.metric-card:hover::after { transform:scaleX(1); }
+.metric-label { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:700; }
+.metric-val {
+  font-family:var(--font-head); font-size:2.2rem; font-weight:800;
+  color:var(--accent); line-height:1; margin:.4rem 0 .3rem;
+}
+.metric-sub { font-size:.78rem; color:var(--muted); }
+
+.charts-row { display:grid; grid-template-columns:1.4fr 1fr; gap:1.5rem; margin-bottom:2rem; }
+.chart-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; padding:1.75rem;
+}
+.chart-title {
+  font-family:var(--font-head); font-size:1rem; font-weight:700;
+  margin-bottom:1.5rem; display:flex; align-items:center; justify-content:space-between;
+}
+.chart-title span { font-family:var(--font-mono); font-size:.7rem; color:var(--muted); font-weight:400; }
+.chart-wrap { position:relative; }
+
+.model-tabs {
+  display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1.5rem;
+}
+.model-tab {
+  font-family:var(--font-mono); font-size:.75rem;
+  padding:.4rem .9rem; border-radius:6px;
+  border:1px solid var(--border); background:transparent;
+  color:var(--muted); cursor:pointer;
+  transition:all .2s;
+}
+.model-tab.active { background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }
+.model-tab:hover:not(.active) { border-color:var(--accent); color:var(--accent); }
+
+.cm-grid { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
+.cm-cell {
+  border-radius:10px; padding:1.25rem;
+  text-align:center;
+}
+.cm-cell .cm-label { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.8px; margin-bottom:.4rem; }
+.cm-cell .cm-val { font-family:var(--font-head); font-size:2rem; font-weight:800; }
+.cm-tn { background:rgba(46,213,115,.1); border:1px solid rgba(46,213,115,.2); }
+.cm-tn .cm-val { color:var(--success); }
+.cm-fp { background:rgba(255,71,87,.1); border:1px solid rgba(255,71,87,.2); }
+.cm-fp .cm-val { color:var(--danger); }
+.cm-fn { background:rgba(255,165,2,.1); border:1px solid rgba(255,165,2,.2); }
+.cm-fn .cm-val { color:var(--warn); }
+.cm-tp { background:rgba(0,212,255,.1); border:1px solid rgba(0,212,255,.2); }
+.cm-tp .cm-val { color:var(--accent); }
+
+.cm-axis {
+  font-size:.7rem; color:var(--muted); text-transform:uppercase;
+  letter-spacing:1px; text-align:center; margin:0 0 .5rem;
+}
+
+.full-chart { margin-bottom:2rem; }
+.model-table { width:100%; border-collapse:collapse; }
+.model-table th {
+  text-align:left; padding:.75rem 1rem;
+  font-size:.72rem; text-transform:uppercase; letter-spacing:1px;
+  color:var(--muted); font-weight:700;
+  border-bottom:1px solid var(--border);
+}
+.model-table td {
+  padding:.85rem 1rem;
+  border-bottom:1px solid rgba(30,51,82,.5);
+  font-size:.88rem;
+}
+.model-table tr:last-child td { border-bottom:none; }
+.model-table tr:hover td { background:rgba(0,212,255,.03); }
+.model-table .best-row td { background:rgba(0,212,255,.05); }
+.model-name { font-weight:600; }
+.bar-cell { display:flex; align-items:center; gap:.75rem; }
+.mini-bar { flex:1; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+.mini-bar-fill { height:100%; border-radius:3px; background:var(--accent); transition:width .8s ease; }
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header fade-in">
+    <div class="page-label">Model Comparison · Test Set · 18,889 samples</div>
+    <h1 class="page-title">Performance Dashboard</h1>
+    <p class="page-sub">All seven classifiers evaluated on the held-out test set. CatBoost selected as the deployment model.</p>
+  </div>
+
+  <!-- Top metrics (best model) -->
+  <div class="metrics-grid fade-in delay-1">
+    <div class="metric-card">
+      <div class="metric-label">Best ROC-AUC</div>
+      <div class="metric-val">0.792</div>
+      <div class="metric-sub">CatBoost</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Best Accuracy</div>
+      <div class="metric-val">74.0%</div>
+      <div class="metric-sub">CatBoost</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Best F1 Score</div>
+      <div class="metric-val">0.634</div>
+      <div class="metric-sub">Random Forest</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Best Recall</div>
+      <div class="metric-val">72.8%</div>
+      <div class="metric-sub">Logistic Reg.</div>
+    </div>
+  </div>
+
+  <!-- Bar chart + radar -->
+  <div class="charts-row fade-in delay-2">
+    <div class="chart-card">
+      <div class="chart-title">ROC-AUC by Model <span>Higher is better</span></div>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="barChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Radar — CatBoost vs GB <span>Normalised metrics</span></div>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="radarChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confusion matrix explorer -->
+  <div class="chart-card full-chart fade-in delay-2">
+    <div class="chart-title">Confusion Matrix Explorer <span>Select a model</span></div>
+    <div class="model-tabs" id="cm-tabs">
+      {% for name, m in metrics.items() %}
+      <button class="model-tab {{ 'active' if loop.first }}" data-model="{{ name }}">{{ name }}</button>
+      {% endfor %}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center">
+      <div>
+        <div class="cm-axis">Predicted →</div>
+        <div style="display:grid;grid-template-columns:auto 1fr;gap:.5rem;align-items:center">
+          <div style="writing-mode:vertical-lr;transform:rotate(180deg);font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Actual →</div>
+          <div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.25rem;padding-left:.5rem">
+              <div class="cm-axis">No Sepsis</div>
+              <div class="cm-axis">Sepsis</div>
+            </div>
+            <div class="cm-grid">
+              <div class="cm-cell cm-tn"><div class="cm-label">True Neg</div><div class="cm-val" id="cm-tn">—</div></div>
+              <div class="cm-cell cm-fp"><div class="cm-label">False Pos</div><div class="cm-val" id="cm-fp">—</div></div>
+              <div class="cm-cell cm-fn"><div class="cm-label">False Neg</div><div class="cm-val" id="cm-fn">—</div></div>
+              <div class="cm-cell cm-tp"><div class="cm-label">True Pos</div><div class="cm-val" id="cm-tp">—</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="height:200px">
+        <canvas id="cmDonut"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- All models table -->
+  <div class="chart-card fade-in delay-3" style="margin-bottom:4rem">
+    <div class="chart-title">All Models — Full Metrics Table</div>
+    <table class="model-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Accuracy</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1</th>
+          <th>ROC-AUC</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for name, m in metrics.items() %}
+        <tr class="{{ 'best-row' if name == 'CatBoost' }}">
+          <td class="model-name">{{ name }}{% if name == 'Random Forest Tuned' %} <span class="badge badge-info">Deployed</span>{% endif %}</td>
+          <td>
+            <div class="bar-cell">
+              {{ "%.4f"|format(m.Accuracy) }}
+              <div class="mini-bar"><div class="mini-bar-fill" style="width:{{ (m.Accuracy*100)|round }}%"></div></div>
+            </div>
+          </td>
+          <td>{{ "%.4f"|format(m.Precision) }}</td>
+          <td>{{ "%.4f"|format(m.Recall) }}</td>
+          <td>{{ "%.4f"|format(m.F1) }}</td>
+          <td>
+            <div class="bar-cell">
+              {{ "%.4f"|format(m.ROC_AUC) }}
+              <div class="mini-bar"><div class="mini-bar-fill" style="width:{{ (m.ROC_AUC*100)|round }}%;background:{{ '#2ed573' if name=='CatBoost' else 'var(--accent)' }}"></div></div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+const METRICS = {{ metrics_json | safe }};
+const NAMES = Object.keys(METRICS);
+const COLORS = ['#00d4ff','#2ed573','#ffa502','#ff4757','#a29bfe','#fd79a8','#fdcb6e'];
+
+// ── Bar chart ──────────────────────────────────────────────────
+new Chart(document.getElementById('barChart'), {
+  type:'bar',
+  data:{
+    labels: NAMES,
+    datasets:[{
+      label:'ROC-AUC',
+      data: NAMES.map(n => METRICS[n].ROC_AUC),
+      backgroundColor: COLORS.map(c => c + '33'),
+      borderColor: COLORS,
+      borderWidth:2, borderRadius:6,
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{
+      label: ctx => ` ROC-AUC: ${ctx.raw.toFixed(4)}`
+    }}},
+    scales:{
+      y:{ min:.35, max:.85, grid:{color:'rgba(30,51,82,.5)'}, ticks:{color:'#7a9bbf',font:{family:'JetBrains Mono',size:11}} },
+      x:{ grid:{display:false}, ticks:{color:'#7a9bbf',font:{size:11},maxRotation:20} }
+    }
+  }
+});
+
+// ── Radar chart ────────────────────────────────────────────────
+new Chart(document.getElementById('radarChart'), {
+  type:'radar',
+  data:{
+    labels:['Accuracy','Precision','Recall','F1','ROC-AUC'],
+    datasets:[
+      {
+        label:'CatBoost',
+        data:[METRICS['CatBoost'].Accuracy, METRICS['CatBoost'].Precision, METRICS['CatBoost'].Recall, METRICS['CatBoost'].F1, METRICS['CatBoost'].ROC_AUC],
+        borderColor:'#00d4ff', backgroundColor:'rgba(0,212,255,.1)',
+        borderWidth:2, pointBackgroundColor:'#00d4ff', pointRadius:4,
+      },
+      {
+        label:'Gradient Boosting',
+        data:[METRICS['Gradient Boosting'].Accuracy, METRICS['Gradient Boosting'].Precision, METRICS['Gradient Boosting'].Recall, METRICS['Gradient Boosting'].F1, METRICS['Gradient Boosting'].ROC_AUC],
+        borderColor:'#2ed573', backgroundColor:'rgba(46,213,115,.07)',
+        borderWidth:2, pointBackgroundColor:'#2ed573', pointRadius:4,
+      }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    scales:{ r:{
+      min:.4, max:.85,
+      grid:{color:'rgba(30,51,82,.7)'}, angleLines:{color:'rgba(30,51,82,.7)'},
+      ticks:{display:false}, pointLabels:{color:'#7a9bbf',font:{size:11}}
+    }},
+    plugins:{ legend:{ labels:{color:'#e8f0fe',font:{size:11}} } }
+  }
+});
+
+// ── Confusion matrix donut ─────────────────────────────────────
+let donutChart = new Chart(document.getElementById('cmDonut'), {
+  type:'doughnut',
+  data:{
+    labels:['True Neg','False Pos','False Neg','True Pos'],
+    datasets:[{ data:[0,0,0,0],
+      backgroundColor:['rgba(46,213,115,.6)','rgba(255,71,87,.6)','rgba(255,165,2,.6)','rgba(0,212,255,.6)'],
+      borderColor:['#2ed573','#ff4757','#ffa502','#00d4ff'],
+      borderWidth:2
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:'bottom', labels:{color:'#7a9bbf',font:{size:10},padding:10}} }
+  }
+});
+
+function updateCM(name) {
+  const m = METRICS[name];
+  document.getElementById('cm-tn').textContent = m.TN.toLocaleString();
+  document.getElementById('cm-fp').textContent = m.FP.toLocaleString();
+  document.getElementById('cm-fn').textContent = m.FN.toLocaleString();
+  document.getElementById('cm-tp').textContent = m.TP.toLocaleString();
+  donutChart.data.datasets[0].data = [m.TN, m.FP, m.FN, m.TP];
+  donutChart.update();
+}
+
+document.querySelectorAll('.model-tab').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.model-tab').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    updateCM(this.dataset.model);
+  });
+});
+updateCM(NAMES[0]);
+{% endblock %}

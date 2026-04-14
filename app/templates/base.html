@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% block title %}SepsiSense{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:        #060d1a;
+  --bg2:       #0c1829;
+  --bg3:       #111f35;
+  --surface:   #162236;
+  --border:    #1e3352;
+  --accent:    #00d4ff;
+  --accent2:   #0099cc;
+  --danger:    #ff4757;
+  --warn:      #ffa502;
+  --success:   #2ed573;
+  --text:      #e8f0fe;
+  --muted:     #7a9bbf;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'Lato', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Animated grid background ─────────────────────────────────── */
+body::before {
+  content:'';
+  position:fixed; inset:0; z-index:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridDrift 25s linear infinite;
+  pointer-events:none;
+}
+@keyframes gridDrift { to { background-position: 60px 60px; } }
+
+/* ── NAV ──────────────────────────────────────────────────────── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  height:64px;
+  background: rgba(6,13,26,.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 0 2.5rem;
+}
+.nav-brand {
+  font-family: var(--font-head);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--accent);
+  text-decoration: none;
+  letter-spacing: -0.5px;
+  display:flex; align-items:center; gap:.6rem;
+}
+.nav-brand span {
+  width:8px; height:8px; background:var(--accent);
+  border-radius:50%; display:inline-block;
+  box-shadow: 0 0 12px var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+.nav-links { display:flex; gap:0; }
+.nav-links a {
+  color: var(--muted);
+  text-decoration:none;
+  font-family: var(--font-body);
+  font-size:.85rem;
+  font-weight:700;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+  padding:.5rem 1.1rem;
+  border-radius:6px;
+  transition: color .2s, background .2s;
+  position:relative;
+}
+.nav-links a::after {
+  content:'';
+  position:absolute; bottom:4px; left:50%; right:50%;
+  height:2px; background:var(--accent);
+  border-radius:2px;
+  transition: left .25s, right .25s;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--text);
+  background: rgba(0,212,255,.06);
+}
+.nav-links a:hover::after, .nav-links a.active::after {
+  left:1.1rem; right:1.1rem;
+}
+
+/* ── LAYOUT ───────────────────────────────────────────────────── */
+main {
+  position:relative; z-index:1;
+  padding-top: 64px;
+  min-height: 100vh;
+}
+
+/* ── SHARED COMPONENTS ────────────────────────────────────────── */
+.container { max-width:1200px; margin:0 auto; padding:0 2rem; }
+.page-header {
+  padding: 3.5rem 0 2rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 3rem;
+}
+.page-label {
+  font-family: var(--font-mono);
+  font-size:.72rem;
+  color:var(--accent);
+  letter-spacing:3px;
+  text-transform:uppercase;
+  margin-bottom:.6rem;
+}
+.page-title {
+  font-family: var(--font-head);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight:800;
+  line-height:1.1;
+  color:var(--text);
+  letter-spacing:-1px;
+}
+.page-sub {
+  color:var(--muted);
+  font-size:1rem;
+  margin-top:.6rem;
+  max-width:600px;
+}
+
+.card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:1.75rem;
+  transition: border-color .25s, transform .25s;
+}
+.card:hover { border-color:rgba(0,212,255,.25); transform:translateY(-2px); }
+
+.btn {
+  display:inline-flex; align-items:center; gap:.5rem;
+  font-family:var(--font-body); font-weight:700;
+  font-size:.85rem; letter-spacing:.8px; text-transform:uppercase;
+  padding:.75rem 1.75rem;
+  border:none; border-radius:8px;
+  cursor:pointer; text-decoration:none;
+  transition: all .2s;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+  box-shadow: 0 0 24px rgba(0,212,255,.25);
+}
+.btn-primary:hover {
+  background:#33ddff;
+  box-shadow: 0 0 36px rgba(0,212,255,.45);
+  transform:translateY(-1px);
+}
+.btn-ghost {
+  background:transparent;
+  color:var(--accent);
+  border:1px solid var(--border);
+}
+.btn-ghost:hover { border-color:var(--accent); background:rgba(0,212,255,.05); }
+
+.badge {
+  display:inline-block;
+  font-family:var(--font-mono); font-size:.68rem;
+  padding:.2rem .6rem; border-radius:4px;
+  font-weight:500; letter-spacing:.5px;
+}
+.badge-success { background:rgba(46,213,115,.15); color:var(--success); border:1px solid rgba(46,213,115,.3); }
+.badge-danger  { background:rgba(255,71,87,.15);  color:var(--danger);  border:1px solid rgba(255,71,87,.3); }
+.badge-warn    { background:rgba(255,165,2,.15);  color:var(--warn);    border:1px solid rgba(255,165,2,.3); }
+.badge-info    { background:rgba(0,212,255,.1);   color:var(--accent);  border:1px solid rgba(0,212,255,.25); }
+
+/* ── SCROLLBAR ────────────────────────────────────────────────── */
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:var(--bg2); }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:var(--accent2); }
+
+/* ── ANIMATIONS ───────────────────────────────────────────────── */
+.fade-in { opacity:0; transform:translateY(18px); animation:fadeUp .55s ease forwards; }
+@keyframes fadeUp { to { opacity:1; transform:none; } }
+.delay-1 { animation-delay:.1s; }
+.delay-2 { animation-delay:.2s; }
+.delay-3 { animation-delay:.3s; }
+.delay-4 { animation-delay:.4s; }
+.delay-5 { animation-delay:.55s; }
+
+{% block extra_css %}{% endblock %}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-brand"><span></span>SepsiSense</a>
+  <div class="nav-links">
+    <a href="/" class="{{ 'active' if request.path == '/' }}">Home</a>
+    <a href="/predict" class="{{ 'active' if request.path == '/predict' }}">Predict</a>
+    <a href="/dashboard" class="{{ 'active' if request.path == '/dashboard' }}">Dashboard</a>
+    <a href="/hypotheses" class="{{ 'active' if request.path == '/hypotheses' }}">Hypotheses</a>
+    <a href="/about" class="{{ 'active' if request.path == '/about' }}">About</a>
+  </div>
+</nav>
+<main>
+  {% block content %}{% endblock %}
+</main>
+<script>
+{% block extra_js %}{% endblock %}
+</script>
+</body>
+</html>

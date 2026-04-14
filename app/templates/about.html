@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}About — SepsiSense{% endblock %}
+
+{% block extra_css %}
+.about-layout { display:grid; grid-template-columns:1fr 340px; gap:3rem; padding-bottom:5rem; }
+.section-head {
+  font-family:var(--font-head); font-size:1.3rem; font-weight:700;
+  margin-bottom:1.25rem; letter-spacing:-.3px;
+}
+.prose { color:var(--muted); line-height:1.85; font-size:.95rem; }
+.prose + .prose { margin-top:1rem; }
+
+.team-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; overflow:hidden; margin-bottom:1rem;
+  transition:border-color .2s, transform .2s;
+}
+.team-card:hover { border-color:rgba(0,212,255,.3); transform:translateY(-2px); }
+.team-card-head {
+  padding:1.25rem 1.5rem;
+  display:flex; align-items:center; gap:1rem;
+}
+.team-avatar {
+  width:44px; height:44px; border-radius:50%;
+  background:linear-gradient(135deg, var(--accent), var(--accent2));
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-head); font-weight:800; font-size:1rem;
+  color:var(--bg); flex-shrink:0;
+}
+.team-name { font-weight:700; font-size:.95rem; }
+.team-id { font-family:var(--font-mono); font-size:.75rem; color:var(--muted); }
+.team-roles {
+  padding:.75rem 1.5rem 1rem;
+  border-top:1px solid var(--border);
+  display:flex; flex-wrap:wrap; gap:.4rem;
+}
+
+.tech-stack { display:flex; flex-direction:column; gap:.75rem; margin-top:1.5rem; }
+.tech-item {
+  display:flex; align-items:center; gap:1rem;
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:10px; padding:.85rem 1.1rem;
+  transition:border-color .2s;
+}
+.tech-item:hover { border-color:rgba(0,212,255,.25); }
+.tech-icon { font-size:1.2rem; width:28px; text-align:center; }
+.tech-name { font-weight:600; font-size:.88rem; }
+.tech-desc { font-size:.78rem; color:var(--muted); }
+
+.timeline { position:relative; }
+.timeline::before {
+  content:''; position:absolute; left:10px; top:8px; bottom:8px;
+  width:2px; background:var(--border);
+}
+.timeline-item { display:flex; gap:1.25rem; margin-bottom:1.75rem; }
+.timeline-dot {
+  width:22px; height:22px; border-radius:50%;
+  background:var(--surface); border:2px solid var(--accent);
+  flex-shrink:0; margin-top:2px;
+  box-shadow:0 0 12px rgba(0,212,255,.2);
+}
+.timeline-content {}
+.timeline-title { font-weight:700; font-size:.92rem; margin-bottom:.3rem; }
+.timeline-desc { font-size:.82rem; color:var(--muted); line-height:1.65; }
+
+.disclaimer-box {
+  background:rgba(255,165,2,.07); border:1px solid rgba(255,165,2,.25);
+  border-radius:12px; padding:1.5rem;
+  margin-top:2rem;
+}
+.disclaimer-box h4 { color:var(--warn); font-family:var(--font-head); margin-bottom:.6rem; }
+.disclaimer-box p { font-size:.85rem; color:rgba(255,165,2,.85); line-height:1.7; }
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header fade-in">
+    <div class="page-label">DAB 304 · Group Project · Humber College</div>
+    <h1 class="page-title">About SepsiSense</h1>
+    <p class="page-sub">An ICU sepsis prediction system built as part of the DAB 304 data analytics project.</p>
+  </div>
+
+  <div class="about-layout">
+    <div>
+      <!-- Project overview -->
+      <div class="card fade-in delay-1" style="margin-bottom:1.5rem">
+        <div class="section-head">Project Overview</div>
+        <p class="prose">SepsiSense is a machine learning application that predicts the likelihood of sepsis development during an ICU stay. It was built using the MIMIC-IV derived dataset, processed into stay-level records with <code style="font-family:var(--font-mono);font-size:.85em;background:var(--bg2);padding:.1rem .4rem;border-radius:4px">sepsis_label</code> as the binary outcome variable.</p>
+        <p class="prose">The project covers the full data science pipeline — exploratory data analysis, missing value handling, statistical hypothesis testing, feature engineering, model training and evaluation, and deployment.</p>
+      </div>
+
+      <!-- Methodology timeline -->
+      <div class="card fade-in delay-2" style="margin-bottom:1.5rem">
+        <div class="section-head">Project Methodology</div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-title">Exploratory Data Analysis</div>
+              <div class="timeline-desc">Dataset integrity checks, missing value analysis, univariate, bivariate and trivariate analyses across physiological and demographic variables.</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-title">Adaptive Imputation</div>
+              <div class="timeline-desc">Mean vs median imputation chosen automatically per variable based on skewness and outlier rate. Missing value indicators created for high-missingness lab values.</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-title">Hypothesis Testing</div>
+              <div class="timeline-desc">Ten statistical hypotheses tested across all key clinical variables. Welch t-tests for continuous variables, chi-square for ICU type. All ten null hypotheses rejected.</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-title">Model Training</div>
+              <div class="timeline-desc">Seven classifiers trained and evaluated: Logistic Regression, Random Forest, Decision Tree, KNN, Naïve Bayes, Gradient Boosting, and CatBoost. CatBoost achieved the best ROC-AUC (0.792).</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-title">Deployment</div>
+              <div class="timeline-desc">Flask web application with multi-page interface, interactive model dashboard, prediction form, and hypothesis explorer.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Disclaimer -->
+      <div class="disclaimer-box fade-in delay-3">
+        <h4>⚠️ Clinical Disclaimer</h4>
+        <p>This application is built for educational and research purposes as part of the Healthcare Analytics course. St. Clair College It must not be used as a substitute for clinical judgment or for actual clinical decision-making. All predictions should be interpreted by a qualified healthcare professional in the context of the full clinical picture.</p>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div>
+      <!-- Team -->
+      <div style="margin-bottom:2rem">
+        <div class="section-head fade-in">Team Members</div>
+        {% set members = [
+          ('Manjunath Muthineni','0878795','MN',['Correlation Analysis','Random Forest','Gradient Boosting','Hypotheses 4–6']),
+          ('Rajesh Thota','0873782','RT',['Logistic Regression','Decision Tree','Documentation','Hypotheses 7–8']),
+          ('Geetha Siva Srinivas Gollapalli','0876264','GS',['ML Pipeline','Preprocessing','Hypotheses 1–3']),
+          ('Krishna Chaitanya Venuturumilli','0874277','KC',['KNN','Naive Bayes','CatBoost','Visualizations','Hypotheses 9–10']),
+        ] %}
+        {% for name, sid, initials, roles in members %}
+        <div class="team-card fade-in delay-{{ loop.index }}">
+          <div class="team-card-head">
+            <div class="team-avatar">{{ initials }}</div>
+            <div>
+              <div class="team-name">{{ name }}</div>
+              <div class="team-id">ID: {{ sid }}</div>
+            </div>
+          </div>
+          <div class="team-roles">
+            {% for role in roles %}
+            <span class="badge badge-info">{{ role }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Tech stack -->
+      <div class="fade-in delay-2">
+        <div class="section-head">Technology Stack</div>
+        <div class="tech-stack">
+          <div class="tech-item">
+            <div class="tech-icon">🐍</div>
+            <div><div class="tech-name">Python 3.11</div><div class="tech-desc">Core language</div></div>
+          </div>
+          <div class="tech-item">
+            <div class="tech-icon">🌶️</div>
+            <div><div class="tech-name">Flask</div><div class="tech-desc">Web framework</div></div>
+          </div>
+          <div class="tech-item">
+            <div class="tech-icon">🤖</div>
+            <div><div class="tech-name">CatBoost</div><div class="tech-desc">Best performing model</div></div>
+          </div>
+          <div class="tech-item">
+            <div class="tech-icon">⚙️</div>
+            <div><div class="tech-name">scikit-learn</div><div class="tech-desc">Preprocessing & pipeline</div></div>
+          </div>
+          <div class="tech-item">
+            <div class="tech-icon">📊</div>
+            <div><div class="tech-name">Chart.js</div><div class="tech-desc">Interactive charts</div></div>
+          </div>
+          <div class="tech-item">
+            <div class="tech-icon">🐼</div>
+            <div><div class="tech-name">pandas / numpy</div><div class="tech-desc">Data processing</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Hypotheses — SepsiSense{% endblock %}
+
+{% block extra_css %}
+.hyp-filters {
+  display:flex; gap:.5rem; margin-bottom:2rem; flex-wrap:wrap;
+}
+.filter-btn {
+  font-family:var(--font-mono); font-size:.72rem; letter-spacing:.5px;
+  padding:.4rem .9rem; border-radius:6px;
+  border:1px solid var(--border); background:transparent;
+  color:var(--muted); cursor:pointer;
+  transition:all .2s;
+}
+.filter-btn.active { background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }
+
+.hyp-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin-bottom:4rem; }
+
+.hyp-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; padding:1.75rem;
+  transition:border-color .25s, transform .2s;
+  cursor:pointer;
+  position:relative; overflow:hidden;
+}
+.hyp-card::before {
+  content:''; position:absolute; left:0; top:0; bottom:0;
+  width:3px; background:var(--success);
+  transition:width .25s;
+}
+.hyp-card:hover { border-color:rgba(0,212,255,.25); transform:translateY(-2px); }
+.hyp-card:hover::before { width:5px; }
+.hyp-card.ttest::before { background:var(--accent); }
+.hyp-card.chi::before { background:var(--warn); }
+
+.hyp-header { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+.hyp-num {
+  font-family:var(--font-mono); font-size:.65rem;
+  color:var(--muted); background:var(--bg2);
+  border:1px solid var(--border);
+  padding:.2rem .6rem; border-radius:4px;
+  white-space:nowrap;
+}
+.hyp-name {
+  font-family:var(--font-head); font-size:1.05rem; font-weight:700;
+  margin-bottom:.25rem;
+}
+.hyp-variable {
+  font-family:var(--font-mono); font-size:.75rem;
+  color:var(--accent); margin-bottom:.75rem;
+}
+.hyp-statement {
+  font-size:.82rem; color:var(--muted);
+  background:var(--bg2); border-radius:8px;
+  padding:.75rem 1rem; margin-bottom:.5rem;
+  line-height:1.6;
+}
+.hyp-label {
+  font-size:.65rem; text-transform:uppercase; letter-spacing:1px;
+  font-weight:700; margin-bottom:.25rem;
+  color: var(--muted);
+}
+.hyp-footer { display:flex; align-items:center; justify-content:space-between; margin-top:1rem; }
+.hyp-test { font-family:var(--font-mono); font-size:.72rem; color:var(--muted); }
+
+.summary-row {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:1rem;
+  margin-bottom:3rem;
+}
+.summary-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; padding:1.25rem; text-align:center;
+}
+.summary-num {
+  font-family:var(--font-head); font-size:2.5rem; font-weight:800;
+  line-height:1; margin-bottom:.3rem;
+}
+.summary-label { font-size:.8rem; color:var(--muted); }
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header fade-in">
+    <div class="page-label">Statistical Analysis · Phase 1</div>
+    <h1 class="page-title">Hypothesis Testing</h1>
+    <p class="page-sub">Ten hypotheses tested using independent t-tests and chi-square analysis at α = 0.05.</p>
+  </div>
+
+  <div class="summary-row fade-in delay-1">
+    <div class="summary-card">
+      <div class="summary-num" style="color:var(--success)">10</div>
+      <div class="summary-label">Total hypotheses tested</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-num" style="color:var(--danger)">10</div>
+      <div class="summary-label">H₀ rejected (all significant)</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-num" style="color:var(--accent)">0.05</div>
+      <div class="summary-label">Significance level (α)</div>
+    </div>
+  </div>
+
+  <div class="hyp-filters fade-in delay-1">
+    <button class="filter-btn active" data-filter="all">All (10)</button>
+    <button class="filter-btn" data-filter="ttest">T-Test (9)</button>
+    <button class="filter-btn" data-filter="chi">Chi-Square (1)</button>
+  </div>
+
+  <div class="hyp-grid">
+    {% for h in hypotheses %}
+    <div class="hyp-card {{ 'chi' if h.test == 'Chi-square' else 'ttest' }} fade-in delay-{{ loop.index % 3 + 1 }}"
+         data-type="{{ 'chi' if h.test == 'Chi-square' else 'ttest' }}">
+      <div class="hyp-header">
+        <div>
+          <div class="hyp-num">H{{ h.id }} · {{ h.test }}</div>
+        </div>
+        <span class="badge badge-danger">Reject H₀</span>
+      </div>
+      <div class="hyp-name">{{ h.name }}</div>
+      <div class="hyp-variable">{{ h.variable }}</div>
+      <div class="hyp-label">Null Hypothesis</div>
+      <div class="hyp-statement">H₀: {{ h.h0 }}</div>
+      <div class="hyp-label">Alternative Hypothesis</div>
+      <div class="hyp-statement" style="border-left:2px solid var(--accent);">Hₐ: {{ h.ha }}</div>
+      <div class="hyp-footer">
+        <div class="hyp-test">{{ h.test }}</div>
+        <span class="badge badge-danger">p &lt; 0.05 → {{ h.decision }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    const filter = this.dataset.filter;
+    document.querySelectorAll('.hyp-card').forEach(card => {
+      card.style.display = (filter === 'all' || card.dataset.type === filter) ? '' : 'none';
+    });
+  });
+});
+{% endblock %}

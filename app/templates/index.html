@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block title %}SepsiSense — ICU Sepsis Prediction{% endblock %}
+
+{% block extra_css %}
+.hero {
+  min-height: calc(100vh - 64px);
+  display:flex; align-items:center;
+  position:relative; overflow:hidden;
+  padding: 4rem 0;
+}
+.hero-glow {
+  position:absolute; top:15%; left:50%;
+  transform:translateX(-50%);
+  width:700px; height:700px;
+  background: radial-gradient(ellipse, rgba(0,212,255,.08) 0%, transparent 70%);
+  pointer-events:none;
+}
+.hero-content { max-width:700px; }
+.hero-eyebrow {
+  font-family:var(--font-mono);
+  font-size:.75rem; letter-spacing:3px;
+  color:var(--accent); text-transform:uppercase;
+  margin-bottom:1.5rem;
+  display:flex; align-items:center; gap:.75rem;
+}
+.hero-eyebrow::before {
+  content:''; display:block;
+  width:32px; height:1px; background:var(--accent);
+}
+.hero-title {
+  font-family:var(--font-head);
+  font-size:clamp(3rem, 6vw, 5rem);
+  font-weight:800;
+  line-height:1.0;
+  letter-spacing:-2px;
+  margin-bottom:1.5rem;
+}
+.hero-title em {
+  font-style:normal;
+  color:var(--accent);
+  position:relative;
+}
+.hero-desc {
+  font-size:1.1rem;
+  color:var(--muted);
+  line-height:1.8;
+  margin-bottom:2.5rem;
+  max-width:550px;
+}
+.hero-actions { display:flex; gap:1rem; flex-wrap:wrap; }
+
+.stat-row {
+  display:grid; grid-template-columns: repeat(3,1fr); gap:1.5rem;
+  margin-top:5rem;
+}
+.stat-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:1.5rem;
+  position:relative; overflow:hidden;
+}
+.stat-card::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0;
+  height:2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+.stat-num {
+  font-family:var(--font-head);
+  font-size:2.5rem; font-weight:800;
+  color:var(--accent);
+  line-height:1;
+}
+.stat-label { font-size:.85rem; color:var(--muted); margin-top:.4rem; }
+
+.features {
+  padding: 6rem 0;
+  border-top:1px solid var(--border);
+}
+.features-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem;
+  margin-top:3rem;
+}
+.feature-card {
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:2rem;
+  transition: border-color .25s, background .25s;
+}
+.feature-card:hover {
+  border-color:rgba(0,212,255,.3);
+  background:var(--surface);
+}
+.feature-icon {
+  width:48px; height:48px;
+  background:rgba(0,212,255,.1);
+  border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.4rem;
+  margin-bottom:1.25rem;
+  border:1px solid rgba(0,212,255,.2);
+}
+.feature-title {
+  font-family:var(--font-head);
+  font-size:1.05rem; font-weight:700;
+  margin-bottom:.5rem;
+}
+.feature-desc { color:var(--muted); font-size:.9rem; line-height:1.7; }
+
+.pipeline {
+  padding: 5rem 0;
+  border-top:1px solid var(--border);
+}
+.pipeline-steps {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1rem;
+  margin-top:3rem; position:relative;
+}
+.pipeline-steps::before {
+  content:'';
+  position:absolute; top:2rem; left:12.5%; right:12.5%;
+  height:1px; background:var(--border);
+}
+.pipeline-step { text-align:center; position:relative; }
+.step-num {
+  width:40px; height:40px;
+  background:var(--surface); border:2px solid var(--accent);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-size:.8rem; font-weight:500;
+  color:var(--accent); margin:0 auto 1rem;
+  position:relative; z-index:1;
+  box-shadow:0 0 20px rgba(0,212,255,.15);
+}
+.step-title { font-family:var(--font-head); font-weight:700; font-size:.95rem; margin-bottom:.4rem; }
+.step-desc { font-size:.82rem; color:var(--muted); }
+
+.cta-banner {
+  margin: 3rem 0 5rem;
+  background: linear-gradient(135deg, var(--surface), var(--bg3));
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:3.5rem;
+  display:flex; align-items:center; justify-content:space-between; gap:2rem;
+  position:relative; overflow:hidden;
+}
+.cta-banner::before {
+  content:'';
+  position:absolute; top:-50%; right:-10%;
+  width:400px; height:400px;
+  background:radial-gradient(ellipse, rgba(0,212,255,.07) 0%, transparent 70%);
+  pointer-events:none;
+}
+.cta-title {
+  font-family:var(--font-head);
+  font-size:1.8rem; font-weight:800;
+  letter-spacing:-.5px;
+}
+.cta-sub { color:var(--muted); margin-top:.4rem; }
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-eyebrow fade-in">DAB 304 · Group Project · ICU Prediction</div>
+      <h1 class="hero-title fade-in delay-1">
+        Predict<br><em>Sepsis Risk</em><br>Early.
+      </h1>
+      <p class="hero-desc fade-in delay-2">
+        A machine learning system trained on ICU stay data to identify patients at risk
+        of developing sepsis — powered by Random Forest Tuned with 76% recall.
+      </p>
+      <div class="hero-actions fade-in delay-3">
+        <a href="/predict" class="btn btn-primary">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          Run Prediction
+        </a>
+        <a href="/dashboard" class="btn btn-ghost">View Model Results</a>
+      </div>
+    </div>
+
+    <div class="stat-row fade-in delay-4">
+      <div class="stat-card">
+        <div class="stat-num">79.2%</div>
+        <div class="stat-label">ROC-AUC (Random Forest)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">94,444</div>
+        <div class="stat-label">ICU stays in dataset</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">7</div>
+        <div class="stat-label">Models compared</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="container">
+    <div class="page-label fade-in">What's inside</div>
+    <h2 class="page-title fade-in delay-1">Four sections,<br>one system.</h2>
+    <div class="features-grid">
+      <div class="feature-card fade-in delay-1">
+        <div class="feature-icon">🎯</div>
+        <div class="feature-title">Sepsis Predictor</div>
+        <div class="feature-desc">Enter patient demographics, vital signs and lab values. Get an instant probability score with risk classification.</div>
+      </div>
+      <div class="feature-card fade-in delay-2">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Model Dashboard</div>
+        <div class="feature-desc">Compare all seven trained classifiers side by side. Accuracy, F1, ROC-AUC and confusion matrices visualised interactively.</div>
+      </div>
+      <div class="feature-card fade-in delay-3">
+        <div class="feature-icon">🔬</div>
+        <div class="feature-title">Hypothesis Testing</div>
+        <div class="feature-desc">Browse all ten statistical hypotheses tested, including t-tests and chi-square, with null hypothesis decisions.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pipeline">
+  <div class="container">
+    <div class="page-label fade-in">Methodology</div>
+    <h2 class="page-title fade-in delay-1">How the model works</h2>
+    <div class="pipeline-steps">
+      <div class="pipeline-step fade-in delay-1">
+        <div class="step-num">01</div>
+        <div class="step-title">Data Prep</div>
+        <div class="step-desc">Missing value indicators, adaptive imputation, train/test split</div>
+      </div>
+      <div class="pipeline-step fade-in delay-2">
+        <div class="step-num">02</div>
+        <div class="step-title">Preprocessing</div>
+        <div class="step-desc">Median imputation, standard scaling, one-hot encoding</div>
+      </div>
+      <div class="pipeline-step fade-in delay-3">
+        <div class="step-num">03</div>
+        <div class="step-title">Training</div>
+        <div class="step-desc">Random Forest with 200 iterations, </div>
+      </div>
+      <div class="pipeline-step fade-in delay-4">
+        <div class="step-num">04</div>
+        <div class="step-title">Evaluation</div>
+        <div class="step-desc">Accuracy, F1, ROC-AUC, confusion matrix on held-out test set</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="cta-banner fade-in">
+    <div>
+      <div class="cta-title">Ready to make a prediction?</div>
+      <div class="cta-sub">Enter your patient data and get a sepsis risk score in seconds.</div>
+    </div>
+    <a href="/predict" class="btn btn-primary" style="white-space:nowrap;">Start Prediction →</a>
+  </div>
+</div>
+{% endblock %}
