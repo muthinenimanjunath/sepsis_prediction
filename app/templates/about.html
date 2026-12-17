@@ -75,7 +75,7 @@
 {% block content %}
 <div class="container">
   <div class="page-header fade-in">
-    <div class="page-label">DAB 304 · Group Project · Humber College</div>
+    <div class="page-label">DAB 304 · Group Project · St. Clair College</div>
     <h1 class="page-title">About SepsiSense</h1>
     <p class="page-sub">An ICU sepsis prediction system built as part of the DAB 304 data analytics project.</p>
   </div>
@@ -134,7 +134,7 @@
       <!-- Disclaimer -->
       <div class="disclaimer-box fade-in delay-3">
         <h4>⚠️ Clinical Disclaimer</h4>
-        <p>This application is built for educational and research purposes as part of the Healthcare Analytics course. St. Clair College It must not be used as a substitute for clinical judgment or for actual clinical decision-making. All predictions should be interpreted by a qualified healthcare professional in the context of the full clinical picture.</p>
+        <p>This application is built for educational and research purposes as part of the Healthcare Analytics course at St. Clair College. It must not be used as a substitute for clinical judgment or for actual clinical decision-making. All predictions should be interpreted by a qualified healthcare professional in the context of the full clinical picture.</p>
       </div>
     </div>
 
@@ -144,18 +144,17 @@
       <div style="margin-bottom:2rem">
         <div class="section-head fade-in">Team Members</div>
         {% set members = [
-          ('Manjunath Muthineni','0878795','MN',['Correlation Analysis','Random Forest','Gradient Boosting','Hypotheses 4–6']),
-          ('Rajesh Thota','0873782','RT',['Logistic Regression','Decision Tree','Documentation','Hypotheses 7–8']),
-          ('Geetha Siva Srinivas Gollapalli','0876264','GS',['ML Pipeline','Preprocessing','Hypotheses 1–3']),
-          ('Krishna Chaitanya Venuturumilli','0874277','KC',['KNN','Naive Bayes','CatBoost','Visualizations','Hypotheses 9–10']),
+          ('Manjunath Muthineni','MN',['Correlation Analysis','Random Forest','Gradient Boosting','Hypotheses 4–6']),
+          ('Rajesh Thota','RT',['Logistic Regression','Decision Tree','Documentation','Hypotheses 7–8']),
+          ('Geetha Siva Srinivas Gollapalli','GS',['ML Pipeline','Preprocessing','Hypotheses 1–3']),
+          ('Krishna Chaitanya Venuturumilli','KC',['KNN','Naive Bayes','CatBoost','Visualizations','Hypotheses 9–10']),
         ] %}
-        {% for name, sid, initials, roles in members %}
+        {% for name, initials, roles in members %}
         <div class="team-card fade-in delay-{{ loop.index }}">
           <div class="team-card-head">
             <div class="team-avatar">{{ initials }}</div>
             <div>
               <div class="team-name">{{ name }}</div>
-              <div class="team-id">ID: {{ sid }}</div>
             </div>
           </div>
           <div class="team-roles">

@@ -136,3 +136,6 @@ Python · pandas · NumPy · SciPy · scikit-learn · CatBoost · SQL (Google Bi
 
 Group project for DAB 304 at St. Clair College by Manjunath Muthineni, Rajesh Thota,
 Geetha Siva Srinivas Gollapalli and Krishna Chaitanya Venuturumilli.
+
+**My contributions:** correlation analysis, the Random Forest and Gradient Boosting models, and
+hypothesis tests 4–6 (MAP, lactate and respiratory rate).
