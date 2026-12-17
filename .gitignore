@@ -207,3 +207,7 @@ marimo/_lsp/
 __marimo__/
 
 *.pkl
+
+# MIMIC-IV derived data must not be redistributed (PhysioNet DUA)
+data/raw/*.csv
+*.pkl
