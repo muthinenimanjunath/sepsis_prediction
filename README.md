@@ -12,7 +12,7 @@ MIMIC-IV clinical database. The project covers SQL dataset construction, cleanin
 hypothesis testing, comparison of seven classifiers, recall-focused tuning, and a Flask app that
 serves predictions with an adjustable decision threshold.
 
-> ⚠️ Educational project (DAB 304, Humber College). Not a medical device and not for clinical use.
+> ⚠️ Educational project (DAB 304, St. Clair College). Not a medical device and not for clinical use.
 
 ---
 
@@ -134,5 +134,5 @@ Python · pandas · NumPy · SciPy · scikit-learn · CatBoost · SQL (Google Bi
 
 ## Team
 
-Group project for DAB 304 at Humber College by Manjunath Muthineni, Rajesh Thota,
+Group project for DAB 304 at St. Clair College by Manjunath Muthineni, Rajesh Thota,
 Geetha Siva Srinivas Gollapalli and Krishna Chaitanya Venuturumilli.
